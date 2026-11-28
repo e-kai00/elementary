@@ -27,6 +27,7 @@ p {
   box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(18, minmax(0, 1fr));
+  grid-template-rows: repeat(7, auto) var(--space-4) auto auto;
   gap: 2px;
   inline-size: 100%;
   min-inline-size: 64rem;
@@ -64,6 +65,14 @@ p {
 
 .name {
   max-inline-size: 100%;
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.series-marker,
+.series-label {
+  align-self: center;
   font-size: 0.75rem;
   text-align: center;
   overflow-wrap: anywhere;

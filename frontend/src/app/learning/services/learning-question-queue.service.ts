@@ -44,12 +44,14 @@ export class LearningQuestionQueueService {
 
     if (queue.remaining.length === 0) {
       queue.remaining = CHEMICAL_ELEMENTS.flatMap((element) =>
-        level.cardTypes.map((type) => ({ element, type })),
+        level.cardTypes
+          .filter((type) => type !== 'name-to-group' || element.group !== null)
+          .map((type) => ({ element, type })),
       );
 
       shuffle(queue.remaining);
 
-      // checks whether the first question of the new cycle matches the last question of the previous cycle. 
+      // checks whether the first question of the new cycle matches the last question of the previous cycle.
       // if so, swap with another one to avoid an immediate repeat.
       const first = queue.remaining[0];
       if (

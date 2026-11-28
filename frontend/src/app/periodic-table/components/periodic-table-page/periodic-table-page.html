@@ -22,14 +22,14 @@
       aria-labelledby="periodic-table-heading"
       aria-describedby="table-scroll-hint"
     >
-      <ul class="periodic-table" aria-label="First 20 chemical elements">
+      <ul class="periodic-table" aria-label="All 118 chemical elements">
         @for (element of elements; track element.atomicNumber) {
           @let discovered = discoveredElementIds().has(element.atomicNumber);
           <li
             class="element"
             [class.discovered]="discovered"
-            [style.grid-column]="element.group"
-            [style.grid-row]="element.period"
+            [style.grid-column]="tableColumn(element)"
+            [style.grid-row]="tableRow(element)"
             [attr.aria-label]="
               discovered
                 ? element.name +
@@ -50,6 +50,10 @@
             }
           </li>
         }
+        <li class="series-marker" style="grid-column: 3; grid-row: 6">57–71<br />Lanthanides</li>
+        <li class="series-marker" style="grid-column: 3; grid-row: 7">89–103<br />Actinides</li>
+        <li class="series-label" style="grid-column: 1 / 3; grid-row: 9">Lanthanides</li>
+        <li class="series-label" style="grid-column: 1 / 3; grid-row: 10">Actinides</li>
       </ul>
     </div>
   }

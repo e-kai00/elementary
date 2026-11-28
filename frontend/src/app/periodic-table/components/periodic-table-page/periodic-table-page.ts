@@ -12,6 +12,7 @@ import {
 } from 'rxjs';
 
 import { CHEMICAL_ELEMENTS } from '../../../learning/data/chemical-elements.data';
+import type { ChemicalElement } from '../../../learning/models/chemical-element.model';
 
 import { ElementApiService } from '../../services/element-api.service';
 
@@ -38,6 +39,26 @@ export class PeriodicTablePageComponent {
       this.elements.filter((element) => this.discoveredElementIds().has(element.atomicNumber))
         .length,
   );
+
+  protected tableColumn(element: ChemicalElement): number | null {
+    if (element.category === 'lanthanide') {
+      return element.atomicNumber - 54;
+    }
+    if (element.category === 'actinide') {
+      return element.atomicNumber - 86;
+    }
+    return element.group;
+  }
+
+  protected tableRow(element: ChemicalElement): number {
+    if (element.category === 'lanthanide') {
+      return 9;
+    }
+    if (element.category === 'actinide') {
+      return 10;
+    }
+    return element.period;
+  }
 
   private loadDiscoveries() {
     return combineLatest([this.auth.isAuthenticated$, this.auth.user$]).pipe(

@@ -16,7 +16,7 @@ CardType = Literal[
 class LearningSessionAnswerData(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True, from_attributes=True)
 
-    element_id: int = Field(alias="elementId", strict=True, ge=1, le=20)
+    element_id: int = Field(alias="elementId", strict=True, ge=1, le=118)
     card_type: CardType = Field(alias="cardType")
     selected_answer: str = Field(alias="selectedAnswer", min_length=1, pattern=r"\S")
     correct_answer: str = Field(alias="correctAnswer", min_length=1, pattern=r"\S")

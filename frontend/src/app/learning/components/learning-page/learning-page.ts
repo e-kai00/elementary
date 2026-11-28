@@ -1,12 +1,23 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  afterRenderEffect,
   computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
 import type { ElementRef } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { AuthService } from '@auth0/auth0-angular';
+import { combineLatest, map } from 'rxjs';
+
+import { startLogin } from '../../../core/auth/start-login';
+import {
+  hideRegistrationInvitation,
+  isRegistrationInvitationHidden,
+} from '../../utils/registration-invitation-preference';
 import type { LearningCard } from '../../models/learning-card.model';
 import type {
   CompletedLearningSession,
@@ -27,9 +38,22 @@ import { LearningSessionSyncService } from '../../services/learning-session-sync
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LearningPageComponent {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly questions = inject(LearningQuestionQueueService);
   private readonly sessionSync = inject(LearningSessionSyncService);
   private readonly heading = viewChild<ElementRef<HTMLHeadingElement>>('screenHeading');
+  private readonly registrationDialog =
+    viewChild<ElementRef<HTMLDialogElement>>('registrationDialog');
+  protected readonly isGuest = toSignal(
+    combineLatest([this.auth.isLoading$, this.auth.isAuthenticated$]).pipe(
+      map(([loading, authenticated]) => !loading && !authenticated),
+    ),
+    { initialValue: false },
+  );
+  protected readonly registrationInvitation = signal(false);
+  protected readonly invitationError = signal<string | null>(null);
+  protected readonly skipFutureInvitations = signal(false);
 
   protected readonly levels = LEARNING_LEVELS;
   protected readonly sessionLength = 10;
@@ -49,6 +73,24 @@ export class LearningPageComponent {
     Math.round((this.correctCount() / this.sessionLength) * 100),
   );
 
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      const dialog = this.registrationDialog()?.nativeElement;
+      if (!dialog) {
+        return;
+      }
+      if (!dialog.open) {
+        dialog.showModal();
+        dialog.querySelector<HTMLElement>('#registration-heading')?.focus();
+      }
+      onCleanup(() => {
+        if (dialog.open) {
+          dialog.close();
+        }
+      });
+    });
+  }
+
   protected selectLevel(levelId: string): void {
     const level = this.levels.find((candidate) => candidate.id === Number(levelId));
     if (level) {
@@ -57,6 +99,9 @@ export class LearningPageComponent {
   }
 
   protected startSession(): void {
+    this.registrationInvitation.set(false);
+    this.invitationError.set(null);
+    this.skipFutureInvitations.set(false);
     this.completedSession.set(null);
     this.retentionMessage.set(null);
     this.answers.set([]);
@@ -93,6 +138,7 @@ export class LearningPageComponent {
         answers: this.answers(),
       };
       this.completedSession.set(session);
+      this.registrationInvitation.set(this.isGuest() && !isRegistrationInvitationHidden());
       const retained = this.sessionSync.retainSession(session);
       this.retentionMessage.set(
         retained
@@ -126,6 +172,51 @@ export class LearningPageComponent {
     this.answers.set([]);
     this.cardNumber.set(1);
     this.answered.set(false);
+  }
+
+  protected createAccount(): void {
+    const session = this.completedSession();
+    if (
+      !this.isGuest() ||
+      !this.registrationInvitation() ||
+      this.screen() !== 'results' ||
+      !session
+    ) {
+      return;
+    }
+    this.invitationError.set(null);
+    if (!this.sessionSync.retainSession(session)) {
+      this.invitationError.set(
+        'Your session could not be retained in this tab. You can continue learning as a guest.',
+      );
+      return;
+    }
+    startLogin(this.auth, this.router.url, true).subscribe({
+      error: () =>
+        this.invitationError.set(
+          'Signup could not be started. Please try again or continue as a guest.',
+        ),
+    });
+  }
+
+  protected continueAsGuest(): void {
+    if (this.skipFutureInvitations()) {
+      hideRegistrationInvitation();
+    }
+    this.dismissInvitation();
+  }
+
+  protected cancelInvitation(event: Event): void {
+    event.preventDefault();
+    this.dismissInvitation();
+  }
+
+  private dismissInvitation(): void {
+    this.registrationDialog()?.nativeElement.close();
+    this.registrationInvitation.set(false);
+    this.invitationError.set(null);
+    this.skipFutureInvitations.set(false);
+    this.focusHeading();
   }
 
   private focusHeading(): void {

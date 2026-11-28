@@ -61,7 +61,9 @@ button:disabled {
   cursor: default;
 }
 
-button:focus-visible {
+button:focus-visible,
+.dont-show-again input:focus-visible,
+h3[tabindex]:focus-visible {
   outline: var(--focus-outline);
   outline-offset: var(--focus-outline-offset);
 }
@@ -113,4 +115,48 @@ dd {
 
 .session-retention {
   margin-block: var(--space-6) 0;
+}
+
+.registration-invitation {
+  box-sizing: border-box;
+  inline-size: calc(100% - var(--space-8));
+  max-inline-size: var(--card-width);
+  max-block-size: calc(100dvh - var(--space-8));
+  margin: auto;
+  padding: var(--space-6);
+  overflow: auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.registration-invitation::backdrop {
+  background: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+
+.dont-show-again {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--space-12);
+  margin-block-end: var(--space-4);
+  cursor: pointer;
+}
+
+.dont-show-again input {
+  margin: 0;
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+
+.registration-invitation p {
+  margin-block-end: var(--space-4);
+}
+
+.registration-invitation .invitation-error {
+  margin-block: var(--space-4) 0;
+  color: var(--color-error);
 }

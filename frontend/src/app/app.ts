@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
 
+import { startLogin } from './core/auth/start-login';
 import { LearningSessionSyncService } from './learning/services/learning-session-sync.service';
 
 @Component({
@@ -19,12 +20,9 @@ export class App {
 
   protected logIn(signUp = false): void {
     this.actionFailed.set(false);
-    this.auth
-      .loginWithRedirect({
-        appState: { target: this.router.url },
-        ...(signUp ? { authorizationParams: { screen_hint: 'signup' } } : {}),
-      })
-      .subscribe({ error: () => this.actionFailed.set(true) });
+    startLogin(this.auth, this.router.url, signUp).subscribe({
+      error: () => this.actionFailed.set(true),
+    });
   }
 
   protected logOut(): void {

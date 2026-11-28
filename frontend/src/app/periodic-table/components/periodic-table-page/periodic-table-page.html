@@ -1,44 +1,56 @@
 <section aria-labelledby="periodic-table-heading">
   <h2 id="periodic-table-heading">Periodic table</h2>
-  <p>{{ discoveredCount }} of {{ elements.length }} elements discovered</p>
-  <p>Demo discoveries are shown for now.</p>
-  <p id="table-scroll-hint">On smaller screens, scroll horizontally to explore all 18 groups.</p>
+  @if (discoveries().status === 'loading') {
+    <p role="status">Loading discoveries…</p>
+  } @else if (discoveries().status === 'error') {
+    <p role="alert">Discoveries could not be loaded. Please try opening this page again later.</p>
+  } @else if (discoveries().status === 'signed-out') {
+    <p role="status">Sign in to view your discoveries.</p>
+  } @else {
+    <p>{{ discoveredCount() }} of {{ elements.length }} elements discovered</p>
+    @if (discoveredCount() === 0) {
+      <p role="status">
+        No elements discovered yet. Answer questions correctly to discover elements.
+      </p>
+    }
+    <p id="table-scroll-hint">On smaller screens, scroll horizontally to explore all 18 groups.</p>
 
-  <div
-    class="table-scroll"
-    role="region"
-    tabindex="0"
-    aria-labelledby="periodic-table-heading"
-    aria-describedby="table-scroll-hint"
-  >
-    <ul class="periodic-table" aria-label="First 20 chemical elements">
-      @for (element of elements; track element.atomicNumber) {
-        @let discovered = discoveredElementIds.has(element.atomicNumber);
-        <li
-          class="element"
-          [class.discovered]="discovered"
-          [style.grid-column]="element.group"
-          [style.grid-row]="element.period"
-          [attr.aria-label]="
-            discovered
-              ? element.name +
-                ', ' +
-                element.symbol +
-                ', atomic number ' +
-                element.atomicNumber +
-                ', discovered'
-              : 'Atomic number ' + element.atomicNumber + ', undiscovered'
-          "
-        >
-          <span class="atomic-number">{{ element.atomicNumber }}</span>
-          @if (discovered) {
-            <strong class="symbol">{{ element.symbol }}</strong>
-            <span class="name">{{ element.name }}</span>
-          } @else {
-            <strong class="symbol">?</strong>
-          }
-        </li>
-      }
-    </ul>
-  </div>
+    <div
+      class="table-scroll"
+      role="region"
+      tabindex="0"
+      aria-labelledby="periodic-table-heading"
+      aria-describedby="table-scroll-hint"
+    >
+      <ul class="periodic-table" aria-label="First 20 chemical elements">
+        @for (element of elements; track element.atomicNumber) {
+          @let discovered = discoveredElementIds().has(element.atomicNumber);
+          <li
+            class="element"
+            [class.discovered]="discovered"
+            [style.grid-column]="element.group"
+            [style.grid-row]="element.period"
+            [attr.aria-label]="
+              discovered
+                ? element.name +
+                  ', ' +
+                  element.symbol +
+                  ', atomic number ' +
+                  element.atomicNumber +
+                  ', discovered'
+                : 'Atomic number ' + element.atomicNumber + ', undiscovered'
+            "
+          >
+            <span class="atomic-number">{{ element.atomicNumber }}</span>
+            @if (discovered) {
+              <strong class="symbol">{{ element.symbol }}</strong>
+              <span class="name">{{ element.name }}</span>
+            } @else {
+              <strong class="symbol">?</strong>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
 </section>

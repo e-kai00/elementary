@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import learning_sessions, users
+from app.routers import elements, learning_sessions, users
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
@@ -32,3 +32,4 @@ async def health() -> dict[str, str]:
 
 app.include_router(users.router)
 app.include_router(learning_sessions.router)
+app.include_router(elements.router)

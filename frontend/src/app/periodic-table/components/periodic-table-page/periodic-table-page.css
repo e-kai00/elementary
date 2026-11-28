@@ -1,0 +1,70 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+h2 {
+  margin-block: 0 var(--space-4);
+}
+
+p {
+  margin-block: var(--space-2);
+  line-height: var(--line-height-text);
+}
+
+.table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  margin-block-start: var(--space-4);
+}
+
+.table-scroll:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.periodic-table {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  gap: 2px;
+  inline-size: 100%;
+  min-inline-size: 64rem;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+}
+
+.element {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: 5rem;
+  padding: var(--space-1);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-surface-muted);
+}
+
+.discovered {
+  border-style: solid;
+  background: var(--color-surface);
+}
+
+.atomic-number {
+  align-self: flex-start;
+  font-size: 0.75rem;
+}
+
+.symbol {
+  font-size: 1.125rem;
+  margin-block: var(--space-1);
+}
+
+.name {
+  max-inline-size: 100%;
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

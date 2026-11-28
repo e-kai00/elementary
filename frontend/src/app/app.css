@@ -5,6 +5,10 @@
   padding: clamp(var(--space-4), 4vw, var(--space-8));
 }
 
+:host:has(app-periodic-table-page) {
+  max-inline-size: 75rem;
+}
+
 header {
   margin-block-end: var(--space-8);
 }

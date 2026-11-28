@@ -13,4 +13,12 @@ export const routes: Routes = [
     component: ProgressPageComponent,
     canActivate: [authGuardFn],
   },
+  {
+    path: 'periodic-table',
+    loadComponent: () =>
+      import('./periodic-table/components/periodic-table-page/periodic-table-page').then(
+        (module) => module.PeriodicTablePageComponent,
+      ),
+    canActivate: [authGuardFn],
+  },
 ];

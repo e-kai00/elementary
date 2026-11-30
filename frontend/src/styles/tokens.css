@@ -1,8 +1,8 @@
 :root {
   /* Colors */
-  --color-text: #1f2937;
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
+  --color-text: #1f2937;  
+  --color-primary: #800080;
+  --color-primary-hover: #800060;
   --color-on-primary: #fff;
   --color-surface: #fff;
   --color-surface-muted: #f9fafb;
@@ -20,7 +20,7 @@
   --color-disabled-text: #4b5563;
 
   /* Typography */
-  --font-family-body: system-ui, sans-serif;
+  --font-family-body: 'IBM Plex Mono', monospace;
   --font-size-base: 1rem;
   --font-size-prompt: 1.25rem;
   --line-height-text: 1.5;

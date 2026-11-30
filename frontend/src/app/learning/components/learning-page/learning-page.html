@@ -28,12 +28,12 @@
       }
 
       <div class="actions">
-        <button class="next-card" type="button" [disabled]="!answered()" (click)="nextCard()">
-          {{ cardNumber() === sessionLength ? 'View results' : 'Next card' }}
-        </button>
-        <button class="secondary choose-level" type="button" (click)="chooseLevel()">
+          <button class="secondary choose-level" type="button" (click)="chooseLevel()">
           Return to level selection
         </button>
+        <button class="next-card" type="button" [disabled]="!answered()" (click)="nextCard()">
+          {{ cardNumber() === sessionLength ? 'View results' : 'Next card' }}
+        </button>      
       </div>
     }
     @case ('results') {

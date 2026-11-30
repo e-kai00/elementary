@@ -1,30 +1,38 @@
 :host {
   display: block;
+}
+
+main {
   max-inline-size: var(--content-width);
   margin-inline: auto;
   padding: clamp(var(--space-4), 4vw, var(--space-8));
 }
 
-:host:has(app-periodic-table-page) {
+main:has(app-periodic-table-page) {
   max-inline-size: 75rem;
 }
 
 header {
-  margin-block-end: var(--space-8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: 5rem;
+  padding: var(--space-3) clamp(var(--space-4), 4vw, var(--space-8));
+  border-block-end: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 h1 {
-  margin-block: 0 var(--space-2);
-}
-
-p {
-  line-height: var(--line-height-text);
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 nav a {
   display: inline-block;
   padding-block: var(--space-3);
-  color: var(--color-primary);
+  color: inherit;
   text-underline-offset: 0.2em;
 }
 
@@ -32,13 +40,51 @@ nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2) var(--space-4);
 }
 
-nav button {
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.email {
+  margin-block: var(--space-2) var(--space-4);
+  overflow-wrap: anywhere;
+  line-height: var(--line-height-text);
+}
+
+.account-panel {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--account-top, 0px) + var(--space-2));
+  right: var(--account-right, var(--space-4));
+  margin: 0;
+  box-sizing: border-box;
+  inline-size: 18rem;
+  max-inline-size: calc(100vw - var(--space-8));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-text) 20%, transparent);
+}
+
+.account-panel h2 {
+  margin: 0;
+  font-size: var(--font-size-base);
+}
+
+.account button {
+  flex-shrink: 0;
   min-block-size: var(--space-12);
   padding: var(--space-2) var(--space-3);
-  border: var(--border-width-strong) solid var(--color-primary);
+  border: var(--border-width-strong) solid var(--color-on-primary);
   border-radius: var(--radius-small);
   background: var(--color-surface);
   color: var(--color-primary);
@@ -46,11 +92,28 @@ nav button {
   cursor: pointer;
 }
 
-nav button:hover:enabled {
+.account button:hover:enabled {
   background: var(--color-surface-hover);
 }
 
-nav button:disabled {
+.account .account-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: transparent;
+  color: inherit;
+  border-color: transparent;
+}
+
+.account .account-toggle:hover:enabled {
+  background: var(--color-primary-hover);
+}
+
+.account-panel button {
+  border-color: var(--color-primary);
+}
+
+.account button:disabled {
   border-color: var(--color-disabled-border);
   color: var(--color-disabled-text);
   background: var(--color-disabled-surface);
@@ -58,13 +121,43 @@ nav button:disabled {
 }
 
 .auth-message {
-  flex-basis: 100%;
-  margin: 0;
+  margin-block: 0 var(--space-4);
   line-height: var(--line-height-text);
 }
 
 nav a:focus-visible,
-nav button:focus-visible {
+.account button:focus-visible {
   outline: var(--focus-outline);
+  outline-color: var(--color-on-primary);
   outline-offset: var(--focus-outline-offset);
+}
+
+.account-panel button:focus-visible {
+  outline-color: var(--color-primary);
+}
+
+@media (max-width: 64rem) {
+  header {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .account {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 40rem) {
+  h1 {
+    font-size: var(--font-size-prompt);
+  }
+
+  .account {
+    flex-wrap: wrap;
+  }
 }

@@ -1,0 +1,15 @@
+node_modules
+.angular
+dist
+out-tsc
+coverage
+.env
+.env.*
+!.env.example
+src/app/core/auth/auth.config.generated.ts
+.vscode
+.idea
+.git
+*.log
+__screenshots__
+README.md

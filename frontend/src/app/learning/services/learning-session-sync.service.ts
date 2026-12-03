@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '@auth0/auth0-angular';
@@ -13,10 +14,15 @@ import {
   map,
   mergeMap,
   of,
+  retry,
   startWith,
   Subject,
   switchMap,
   tap,
+  throwError,
+  timeout,
+  TimeoutError,
+  timer,
 } from 'rxjs';
 import type { Observable } from 'rxjs';
 
@@ -88,7 +94,13 @@ export class LearningSessionSyncService {
       return EMPTY;
     }
     this.ownerId = ownerId;
-    return this.userApi.getMe().pipe(
+    return defer(() => this.userApi.getMe()).pipe(      
+      timeout(15_000),
+      // retry transient failures up to 3 times (2s, 4s, 8s)
+      retry({
+        count: 3,
+        delay: (error, attempt) => this.retryDelay(error, attempt)
+      }),
       tap(() => this.connectionStatus.set('ready')),
       switchMap(() => this.processPendingSessions(ownerId)),
       catchError(() => {
@@ -97,6 +109,18 @@ export class LearningSessionSyncService {
       }),
       finalize(() => this.scheduledIds.clear()),
     );
+  }
+
+  private retryDelay(error: unknown, attempt: number): Observable<unknown> {
+    const temporary =
+      error instanceof TimeoutError ||
+      (error instanceof HttpErrorResponse &&
+        [0, 502, 503, 504].includes(error.status));
+
+    if (!temporary) {
+      return throwError(() => error);
+    }
+    return timer(2_000 * 2 ** (attempt - 1));
   }
 
   private processPendingSessions(ownerId: string): Observable<CompletedLearningSession> {

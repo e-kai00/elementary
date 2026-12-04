@@ -15,7 +15,7 @@ export const appConfig: ApplicationConfig = {
       domain: auth0Settings.domain,
       clientId: auth0Settings.clientId,
       authorizationParams: {
-        redirect_uri: window.location.origin,
+        redirect_uri: new URL('.', document.baseURI).href,
         audience: auth0Settings.audience,
       },
       errorPath: '/learn',

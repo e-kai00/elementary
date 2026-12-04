@@ -58,7 +58,7 @@ export class App {
     this.accountPopover()?.nativeElement.hidePopover();
     this.actionFailed.set(false);
     this.auth
-      .logout({ logoutParams: { returnTo: window.location.origin } })
+      .logout({ logoutParams: { returnTo: new URL('.', document.baseURI).href } })
       .subscribe({ error: () => this.actionFailed.set(true) });
   }
 }

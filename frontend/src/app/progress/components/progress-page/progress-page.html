@@ -3,6 +3,7 @@
 
   @switch (history().status) {
     @case ('loading') {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading learning sessions" />
       <p role="status">Loading your learning sessions…</p>
     }
     @case ('error') {
@@ -18,45 +19,57 @@
         </p>
       } @else {
         @if (statistics(); as stats) {
-          <dl class="summary" aria-label="Learning summary">
-            <div>
-              <dt>Total completed sessions</dt>
-              <dd>{{ stats.totalCompletedSessions }}</dd>
-            </div>
-            <div>
-              <dt>Total questions answered</dt>
-              <dd>{{ stats.totalQuestionsAnswered }}</dd>
-            </div>
-            <div>
-              <dt>Overall accuracy</dt>
-              <dd>{{ stats.overallAccuracyPercentage }}%</dd>
-            </div>
-          </dl>
+          <div class="summary" role="group" aria-label="Learning summary">
+            <mat-card appearance="outlined">
+              <mat-card-content>
+                <dl>
+                  <dt>Total completed sessions</dt>
+                  <dd>{{ stats.totalCompletedSessions }}</dd>
+                </dl>
+              </mat-card-content>
+            </mat-card>
+            <mat-card appearance="outlined">
+              <mat-card-content>
+                <dl>
+                  <dt>Total questions answered</dt>
+                  <dd>{{ stats.totalQuestionsAnswered }}</dd>
+                </dl>
+              </mat-card-content>
+            </mat-card>
+            <mat-card appearance="outlined">
+              <mat-card-content>
+                <dl>
+                  <dt>Overall accuracy</dt>
+                  <dd>{{ stats.overallAccuracyPercentage }}%</dd>
+                </dl>
+              </mat-card-content>
+            </mat-card>
+          </div>
 
           <section aria-labelledby="levels-heading">
             <h3 id="levels-heading">Progress by level</h3>
             <ul class="levels">
               @for (level of stats.perLevel; track level.levelId) {
                 <li>
-                  <h4 [id]="'level-heading-' + level.levelId">{{ level.levelName }}</h4>
-                  <p class="level-sessions">Completed sessions: {{ level.completedSessions }}</p>
-                  @if (level.completedSessions === 0) {
-                    <p class="not-practiced">Not practiced yet</p>
-                    <div class="accuracy-track unpracticed" aria-hidden="true"></div>
-                  } @else {
-                    <p class="level-accuracy">Accuracy: {{ level.accuracyPercentage }}%</p>
-                    <div
-                      class="accuracy-track"
-                      role="progressbar"
-                      [attr.aria-labelledby]="'level-heading-' + level.levelId"
-                      aria-valuemin="0"
-                      aria-valuemax="100"
-                      [attr.aria-valuenow]="level.accuracyPercentage"
-                      [attr.aria-valuetext]="level.accuracyPercentage + '% accuracy'"
-                    >
-                      <div class="accuracy-fill" [style.width.%]="level.accuracyPercentage"></div>
-                    </div>
-                  }
+                  <mat-card appearance="outlined">
+                    <mat-card-content>
+                      <h4 [id]="'level-heading-' + level.levelId">{{ level.levelName }}</h4>
+                      <p class="level-sessions">
+                        Completed sessions: {{ level.completedSessions }}
+                      </p>
+                      @if (level.completedSessions === 0) {
+                        <p class="not-practiced">Not practiced yet</p>
+                      } @else {
+                        <p class="level-accuracy">Accuracy: {{ level.accuracyPercentage }}%</p>
+                        <mat-progress-bar
+                          mode="determinate"
+                          [value]="level.accuracyPercentage"
+                          [attr.aria-labelledby]="'level-heading-' + level.levelId"
+                          [attr.aria-valuetext]="level.accuracyPercentage + '% accuracy'"
+                        />
+                      }
+                    </mat-card-content>
+                  </mat-card>
                 </li>
               }
             </ul>
@@ -72,9 +85,9 @@
                   <h4 class="session-level">
                     Level {{ session.levelId }}: {{ levelName(session.levelId) }}
                   </h4>
-                  <time [attr.datetime]="session.completedAt">{{
-                    completionDate(session.completedAt)
-                  }}</time>
+                  <time [attr.datetime]="session.completedAt">
+                    {{ completionDate(session.completedAt) }}
+                  </time>
                 </div>
                 <p class="score">Score: {{ correctAnswers(session) }} out of 10</p>
               </li>
@@ -85,9 +98,11 @@
     }
   }
 
-  <a routerLink="/learn">{{
-    history().status === 'loaded' && history().sessions.length === 0
-      ? 'Start learning'
-      : 'Continue learning'
-  }}</a>
+  <a matButton="text" routerLink="/learn">
+    {{
+      history().status === 'loaded' && history().sessions.length === 0
+        ? 'Start learning'
+        : 'Continue learning'
+    }}
+  </a>
 </section>

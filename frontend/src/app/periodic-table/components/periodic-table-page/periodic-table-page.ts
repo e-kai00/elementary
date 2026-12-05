@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '@auth0/auth0-angular';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import {
   catchError,
   combineLatest,
@@ -19,6 +20,7 @@ import { ElementApiService } from '../../services/element-api.service';
 @Component({
   selector: 'app-periodic-table-page',
   standalone: true,
+  imports: [MatProgressBar],
   templateUrl: './periodic-table-page.html',
   styleUrl: './periodic-table-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

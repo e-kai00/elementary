@@ -4,62 +4,83 @@
   @switch (screen()) {
     @case ('selection') {
       <p>Choose any level for a 10-card session. All levels are available.</p>
-      <div class="level-selection">
-        <label for="learning-level">Learning level</label>
-        <select
-          id="learning-level"
-          #levelSelect
-          [value]="selectedLevel().id"
-          (change)="selectLevel(levelSelect.value)"
-        >
+      <mat-form-field class="level-selection" appearance="outline">
+        <mat-label>Learning level</mat-label>
+        <mat-select [value]="selectedLevel().id" (selectionChange)="selectLevel($event.value)">
           @for (level of levels; track level.id) {
-            <option [value]="level.id">{{ level.id }}. {{ level.name }}</option>
+            <mat-option [value]="level.id">{{ level.id }}. {{ level.name }}</mat-option>
           }
-        </select>
-      </div>
-      <button class="start-session" type="button" (click)="startSession()">Start session</button>
+        </mat-select>
+      </mat-form-field>
+      <button matButton="filled" class="start-session" type="button" (click)="startSession()">
+        Start session
+      </button>
     }
     @case ('session') {
       <p>Level {{ selectedLevel().id }}: {{ selectedLevel().name }}</p>
       <p class="progress" role="status">Card {{ cardNumber() }} of {{ sessionLength }}</p>
+
+      <mat-progress-bar
+        mode="determinate"
+        [value]="((cardNumber() - 1 + (answered() ? 1 : 0)) / sessionLength) * 100"
+        aria-label="Session progress"
+      />
 
       @if (currentCard(); as card) {
         <app-learning-card [card]="card" (answerSelected)="recordAnswer($event)" />
       }
 
       <div class="actions">
-          <button class="secondary choose-level" type="button" (click)="chooseLevel()">
+        <button
+          matButton="outlined"
+          class="secondary choose-level"
+          type="button"
+          (click)="chooseLevel()"
+        >
           Return to level selection
         </button>
-        <button class="next-card" type="button" [disabled]="!answered()" (click)="nextCard()">
+        <button
+          matButton="filled"
+          class="next-card"
+          type="button"
+          [disabled]="!answered()"
+          (click)="nextCard()"
+        >
           {{ cardNumber() === sessionLength ? 'View results' : 'Next card' }}
-        </button>      
+        </button>
       </div>
     }
     @case ('results') {
-      <div class="results" role="status">
-        <h3>Session results</h3>
-        <p>Level {{ selectedLevel().id }}: {{ selectedLevel().name }}</p>
-        <dl>
-          <div>
-            <dt>Correct answers</dt>
-            <dd class="correct-count">{{ correctCount() }}</dd>
-          </div>
-          <div>
-            <dt>Incorrect answers</dt>
-            <dd class="incorrect-count">{{ incorrectCount() }}</dd>
-          </div>
-          <div>
-            <dt>Accuracy</dt>
-            <dd class="accuracy">{{ accuracy() }}%</dd>
-          </div>
-        </dl>
-      </div>
+      <mat-card appearance="outlined" class="results" role="status">
+        <mat-card-content>
+          <h3>Session results</h3>
+          <p>Level {{ selectedLevel().id }}: {{ selectedLevel().name }}</p>
+          <dl>
+            <div>
+              <dt>Correct answers</dt>
+              <dd class="correct-count">{{ correctCount() }}</dd>
+            </div>
+            <div>
+              <dt>Incorrect answers</dt>
+              <dd class="incorrect-count">{{ incorrectCount() }}</dd>
+            </div>
+            <div>
+              <dt>Accuracy</dt>
+              <dd class="accuracy">{{ accuracy() }}%</dd>
+            </div>
+          </dl>
+        </mat-card-content>
+      </mat-card>
       <div class="actions">
-        <button class="start-session" type="button" (click)="startSession()">
+        <button matButton="filled" class="start-session" type="button" (click)="startSession()">
           Start another session
         </button>
-        <button class="secondary choose-level" type="button" (click)="chooseLevel()">
+        <button
+          matButton="outlined"
+          class="secondary choose-level"
+          type="button"
+          (click)="chooseLevel()"
+        >
           Return to level selection
         </button>
       </div>
@@ -67,39 +88,42 @@
         {{ retentionMessage() }}
       </p>
       @if (registrationInvitation() && isGuest()) {
-        <dialog
-          #registrationDialog
-          class="registration-invitation"
-          aria-modal="true"
-          aria-labelledby="registration-heading"
-          aria-describedby="registration-message"
-          (cancel)="cancelInvitation($event)"
-        >
-          <h3 id="registration-heading" tabindex="-1" autofocus>Keep your learning history</h3>
-          <p id="registration-message">
-            Create an account to save your learning history and track your progress.
-          </p>
-          <label class="dont-show-again">
-            <input
-              #dontShowAgain
-              type="checkbox"
+        <ng-template #registrationDialog>
+          <h3 mat-dialog-title>Keep your learning history</h3>
+          <mat-dialog-content>
+            <p id="registration-message">
+              Create an account to save your learning history and track your progress.
+            </p>
+            <mat-checkbox
+              class="dont-show-again"
               [checked]="skipFutureInvitations()"
-              (change)="skipFutureInvitations.set(dontShowAgain.checked)"
-            />
-            Don't show again
-          </label>
-          <div class="actions">
-            <button class="create-account" type="button" (click)="createAccount()">
+              (change)="skipFutureInvitations.set($event.checked)"
+            >
+              Don't show again
+            </mat-checkbox>
+            @if (invitationError(); as message) {
+              <p class="invitation-error" role="alert">{{ message }}</p>
+            }
+          </mat-dialog-content>
+          <mat-dialog-actions class="actions">
+            <button
+              matButton="filled"
+              class="create-account"
+              type="button"
+              (click)="createAccount()"
+            >
               Create account
             </button>
-            <button class="secondary continue-guest" type="button" (click)="continueAsGuest()">
+            <button
+              matButton="outlined"
+              class="secondary continue-guest"
+              type="button"
+              (click)="continueAsGuest()"
+            >
               Continue as guest
             </button>
-          </div>
-          @if (invitationError(); as message) {
-            <p class="invitation-error" role="alert">{{ message }}</p>
-          }
-        </dialog>
+          </mat-dialog-actions>
+        </ng-template>
       }
     }
   }

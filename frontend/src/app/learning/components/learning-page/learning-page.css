@@ -8,64 +8,19 @@ h2 {
   margin-block: 0 var(--space-2);
 }
 
+h2:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
 p {
   margin-block: 0 var(--space-6);
   line-height: var(--line-height-text);
 }
 
 .level-selection {
-  display: grid;
-  gap: var(--space-2);
-  margin-block-end: var(--space-6);
-}
-
-select {
-  min-inline-size: 0;
   inline-size: 100%;
-  min-block-size: var(--space-12);
-  padding: var(--space-3);
-  border: var(--border-width-strong) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
-  color: inherit;
-  font: inherit;
-}
-
-select:focus-visible,
-h2:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: var(--focus-outline-offset);
-}
-
-button {
-  min-block-size: var(--space-12);
-  max-inline-size: 100%;
-  padding: var(--space-3) var(--space-6);
-  border: var(--border-width-strong) solid var(--color-primary);
-  border-radius: var(--radius-small);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-button:hover:enabled {
-  background: var(--color-primary-hover);
-}
-
-button:disabled {
-  border-color: var(--color-disabled-border);
-  background: var(--color-disabled-surface);
-  color: var(--color-disabled-text);
-  cursor: default;
-}
-
-button:focus-visible,
-.dont-show-again input:focus-visible,
-h3[tabindex]:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: var(--focus-outline-offset);
+  margin-block-end: var(--space-2);
 }
 
 .actions {
@@ -74,21 +29,21 @@ h3[tabindex]:focus-visible {
   gap: var(--space-3);
 }
 
-button.secondary {
-  background: var(--color-surface);
-  color: var(--color-primary);
+.actions button {
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: var(--space-12);
+  padding-block: var(--space-3);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-button.secondary:hover {
-  background: var(--color-surface-hover);
+mat-progress-bar {
+  margin-block-end: var(--space-4);
 }
 
 .results {
-  padding: var(--space-4);
   margin-block-end: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
-  background: var(--color-surface);
 }
 
 h3 {
@@ -117,46 +72,10 @@ dd {
   margin-block: var(--space-6) 0;
 }
 
-.registration-invitation {
-  box-sizing: border-box;
-  inline-size: calc(100% - var(--space-8));
-  max-inline-size: var(--card-width);
-  max-block-size: calc(100dvh - var(--space-8));
-  margin: auto;
-  padding: var(--space-6);
-  overflow: auto;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-medium);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.registration-invitation::backdrop {
-  background: color-mix(in srgb, var(--color-text) 55%, transparent);
-}
-
 .dont-show-again {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-block-size: var(--space-12);
-  margin-block-end: var(--space-4);
-  cursor: pointer;
+  display: block;
 }
 
-.dont-show-again input {
-  margin: 0;
-  inline-size: var(--space-4);
-  block-size: var(--space-4);
-  flex-shrink: 0;
-  accent-color: var(--color-primary);
-}
-
-.registration-invitation p {
-  margin-block-end: var(--space-4);
-}
-
-.registration-invitation .invitation-error {
-  margin-block: var(--space-4) 0;
+.invitation-error {
   color: var(--color-error);
 }

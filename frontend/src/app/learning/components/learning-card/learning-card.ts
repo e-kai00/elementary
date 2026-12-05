@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type { OnChanges } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
 import type { LearningCard } from '../../models/learning-card.model';
 
 @Component({
   selector: 'app-learning-card',
   standalone: true,
+  imports: [MatButton, MatCard, MatCardContent],
   templateUrl: './learning-card.html',
   styleUrl: './learning-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,7 @@
 <section aria-labelledby="periodic-table-heading">
   <h2 id="periodic-table-heading">Periodic table</h2>
   @if (discoveries().status === 'loading') {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading discoveries" />
     <p role="status">Loading discoveries…</p>
   } @else if (discoveries().status === 'error') {
     <p role="alert">Discoveries could not be loaded. Please try opening this page again later.</p>

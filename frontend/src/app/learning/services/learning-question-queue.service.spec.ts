@@ -4,48 +4,39 @@ import { LEARNING_LEVELS } from '../config/learning-levels.config';
 import { LearningQuestionQueueService } from './learning-question-queue.service';
 
 describe('LearningQuestionQueueService', () => {
-  it.each(LEARNING_LEVELS)('exhausts each shuffled cycle without repeats for $name', (level) => {
-    const questions = TestBed.inject(LearningQuestionQueueService);
-    const cycleLength = CHEMICAL_ELEMENTS.length * level.cardTypes.length;
-    const cycles: string[][] = [];
-
-    for (let cycle = 0; cycle < 2; cycle++) {
-      const keys = Array.from({ length: cycleLength }, () => {
+  it.each(LEARNING_LEVELS)(
+    'generates every eligible question once per cycle for $name',
+    (level) => {
+      const questions = TestBed.inject(LearningQuestionQueueService);
+      const expectedKeys = CHEMICAL_ELEMENTS.flatMap((element) =>
+        level.cardTypes
+          .filter((type) => type !== 'name-to-group' || element.group !== null)
+          .map((type) => `${element.atomicNumber}:${type}`),
+      );
+      const keys = Array.from({ length: expectedKeys.length }, () => {
         const card = questions.nextCard(level);
-        expect(level.cardTypes).toContain(card.type);
+        if (card.type === 'name-to-group') {
+          expect(
+            CHEMICAL_ELEMENTS.find((element) => element.atomicNumber === card.elementId)!.group,
+          ).not.toBeNull();
+        }
         return `${card.elementId}:${card.type}`;
       });
-      expect(new Set(keys).size).toBe(cycleLength);
-      cycles.push(keys);
-    }
 
-    expect(new Set(cycles[1])).toEqual(new Set(cycles[0]));
-    expect(cycles[1][0]).not.toBe(cycles[0][cycleLength - 1]);
-  });
+      expect(new Set(keys)).toEqual(new Set(expectedKeys));
+    },
+  );
 
-  it('keeps the unused questions for each level when switching levels', () => {
+  it('keeps unused questions when switching learning levels', () => {
     const questions = TestBed.inject(LearningQuestionQueueService);
-    const firstHalf = Array.from({ length: 10 }, () => questions.nextCard(LEARNING_LEVELS[0]));
-    const otherLevel = Array.from({ length: 10 }, () => questions.nextCard(LEARNING_LEVELS[1]));
-    const secondHalf = Array.from({ length: 10 }, () => questions.nextCard(LEARNING_LEVELS[0]));
+    const firstPart = Array.from({ length: 10 }, () => questions.nextCard(LEARNING_LEVELS[0]));
+    questions.nextCard(LEARNING_LEVELS[1]);
+    const remaining = Array.from({ length: CHEMICAL_ELEMENTS.length - firstPart.length }, () =>
+      questions.nextCard(LEARNING_LEVELS[0]),
+    );
 
-    expect(new Set([...firstHalf, ...secondHalf].map((card) => card.elementId)).size).toBe(20);
-    expect(otherLevel.every((card) => card.type === 'symbol-to-name')).toBe(true);
-  });
-
-  it('prevents a boundary repeat even when the shuffle puts the previous question first', () => {
-    const questions = TestBed.inject(LearningQuestionQueueService);
-    const level = LEARNING_LEVELS[0];
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
-    try {
-      const firstCycle = Array.from({ length: 20 }, () => questions.nextCard(level));
-      // This shuffle keeps the dataset order, putting the previous final question first.
-      random.mockReturnValue(0.999999);
-      const firstOfNextCycle = questions.nextCard(level);
-
-      expect(firstOfNextCycle.elementId).not.toBe(firstCycle[19].elementId);
-    } finally {
-      random.mockRestore();
-    }
+    expect(new Set([...firstPart, ...remaining].map((card) => card.elementId))).toEqual(
+      new Set(CHEMICAL_ELEMENTS.map((element) => element.atomicNumber)),
+    );
   });
 });

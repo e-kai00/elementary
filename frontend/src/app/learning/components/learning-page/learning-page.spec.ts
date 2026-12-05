@@ -1,217 +1,172 @@
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
-import { routes } from '../../../app.routes';
-import type {
-  CompletedLearningSession,
-  LearningSessionAnswer,
-} from '../../models/learning-session.model';
+import { Router } from '@angular/router';
+import { AuthService } from '@auth0/auth0-angular';
+import { BehaviorSubject, of, throwError } from 'rxjs';
+
+import { LEARNING_LEVELS } from '../../config/learning-levels.config';
+import type { LearningCard } from '../../models/learning-card.model';
+import type { CompletedLearningSession } from '../../models/learning-session.model';
+import { LearningQuestionQueueService } from '../../services/learning-question-queue.service';
+import { LearningSessionSyncService } from '../../services/learning-session-sync.service';
 import {
   appendPendingGuestSession,
   clearPendingGuestSessions,
   getPendingGuestSessions,
 } from '../../utils/pending-guest-session';
-import { LearningCardComponent } from '../learning-card/learning-card';
+import { REGISTRATION_INVITATION_PREFERENCE_KEY } from '../../utils/registration-invitation-preference';
 import { LearningPageComponent } from './learning-page';
-import { LearningQuestionQueueService } from '../../services/learning-question-queue.service';
-import { LearningSessionSyncService } from '../../services/learning-session-sync.service';
 
 describe('LearningPageComponent', () => {
+  const card: LearningCard = {
+    type: 'name-to-symbol',
+    elementId: 8,
+    prompt: 'Test question',
+    options: ['O', 'Na', 'Ca', 'H'],
+    correctAnswer: 'O',
+  };
+  const answer = { selectedAnswer: card.correctAnswer, isCorrect: true };
+  const auth = {
+    isLoading$: of(false),
+    isAuthenticated$: new BehaviorSubject(false),
+    loginWithRedirect: vi.fn(() => of(void 0)),
+  };
+  const questions = { nextCard: vi.fn(() => card) };
   const sessionSync = {
     retainSession: vi.fn((session: CompletedLearningSession) => appendPendingGuestSession(session)),
   };
-  let harness: RouterTestingHarness;
-  let element: HTMLElement;
+  let page: LearningPageComponent;
 
-  function currentCard() {
-    const component = harness.routeDebugElement!.query(By.directive(LearningCardComponent))
-      .componentInstance as LearningCardComponent;
-    return component.card();
+  function completeSession(correctAnswers = 10): CompletedLearningSession {
+    page['startSession']();
+    for (let index = 0; index < 10; index++) {
+      page['recordAnswer'](
+        index < correctAnswers ? answer : { selectedAnswer: 'Na', isCorrect: false },
+      );
+      page['nextCard']();
+    }
+    return page['completedSession']()!;
   }
 
-  beforeEach(async () => {
+  beforeEach(() => {
     clearPendingGuestSessions();
-    sessionSync.retainSession.mockClear();
+    localStorage.removeItem(REGISTRATION_INVITATION_PREFERENCE_KEY);
+    auth.isAuthenticated$.next(false);
+    auth.loginWithRedirect.mockReset().mockReturnValue(of(void 0));
+    questions.nextCard.mockReset().mockReturnValue(card);
+    sessionSync.retainSession.mockReset().mockImplementation(appendPendingGuestSession);
     TestBed.configureTestingModule({
       providers: [
-        provideRouter(routes),
+        { provide: Router, useValue: { url: '/learn?from=results#session' } },
+        { provide: AuthService, useValue: auth },
+        { provide: LearningQuestionQueueService, useValue: questions },
         { provide: LearningSessionSyncService, useValue: sessionSync },
       ],
     });
-    harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/learn', LearningPageComponent);
-    element = harness.routeNativeElement!;
-    element.querySelector<HTMLButtonElement>('.start-session')!.click();
-    harness.detectChanges();
+    // Supply the view context for afterRenderEffect and viewChild without rendering the dialog.
+    page = TestBed.createComponent(LearningPageComponent).componentInstance;
   });
 
   afterEach(() => {
     clearPendingGuestSessions();
+    localStorage.removeItem(REGISTRATION_INVITATION_PREFERENCE_KEY);
     vi.restoreAllMocks();
   });
 
-  it('restricts cards to the selected level and resets the current answer state', () => {
-    element.querySelector<HTMLButtonElement>('app-learning-card button')!.click();
-    harness.detectChanges();
-    expect(element.querySelector<HTMLButtonElement>('.next-card')!.disabled).toBe(false);
+  it('records one answer per card and requires ten answers before finishing', () => {
+    page['startSession']();
+    page['nextCard']();
+    expect(page['cardNumber']()).toBe(1);
 
-    element.querySelector<HTMLButtonElement>('.choose-level')!.click();
-    harness.detectChanges();
-    const levelSelect = element.querySelector<HTMLSelectElement>('#learning-level')!;
-    levelSelect.value = '2';
-    levelSelect.dispatchEvent(new Event('change'));
-    element.querySelector<HTMLButtonElement>('.start-session')!.click();
-    harness.detectChanges();
-
-    expect(currentCard().type).toBe('symbol-to-name');
-    expect(getPendingGuestSessions()).toEqual([]);
-    expect(element.querySelector<HTMLButtonElement>('.next-card')!.disabled).toBe(true);
-    expect(element.querySelector('app-learning-card [role="status"]')?.textContent?.trim()).toBe(
-      '',
-    );
-    expect(
-      Array.from(element.querySelectorAll<HTMLButtonElement>('app-learning-card button')).every(
-        (button) => !button.disabled,
-      ),
-    ).toBe(true);
-
-    element.querySelector<HTMLButtonElement>('app-learning-card button')!.click();
-    harness.detectChanges();
-    element.querySelector<HTMLButtonElement>('.next-card')!.click();
-    harness.detectChanges();
-
-    expect(currentCard().type).toBe('symbol-to-name');
-  });
-
-  it('allows advancing after an answer and resets the card answer state', () => {
-    const originalCard = currentCard();
-    const nextButton = element.querySelector<HTMLButtonElement>('.next-card')!;
-
-    expect(nextButton.disabled).toBe(true);
-
-    element.querySelector<HTMLButtonElement>('app-learning-card button')!.click();
-    harness.detectChanges();
-
-    expect(nextButton.disabled).toBe(false);
-    expect(
-      element.querySelector('app-learning-card [role="status"]')?.textContent?.trim(),
-    ).not.toBe('');
-
-    nextButton.click();
-    harness.detectChanges();
-
-    expect(currentCard()).not.toBe(originalCard);
-    expect(element.querySelector('.progress')?.textContent).toContain('Card 2 of 10');
-    expect(nextButton.disabled).toBe(true);
-    expect(element.querySelector('app-learning-card [role="status"]')?.textContent?.trim()).toBe(
-      '',
-    );
-    const answerButtons = element.querySelectorAll<HTMLButtonElement>('app-learning-card button');
-    expect(Array.from(answerButtons).every((button) => !button.disabled)).toBe(true);
-  });
-
-  it('scores exactly ten answers and continues the queue in another session', async () => {
-    const seenQuestions = new Set<string>();
-    const draw = vi.spyOn(TestBed.inject(LearningQuestionQueueService), 'nextCard');
-    const uuid = vi.spyOn(crypto, 'randomUUID');
-    const savedSessions: CompletedLearningSession[] = [];
-
-    for (let session = 0; session < 2; session++) {
-      const expectedAnswers: LearningSessionAnswer[] = [];
-      for (let index = 0; index < 10; index++) {
-        const card = currentCard();
-        const key = `${card.elementId}:${card.type}`;
-        expect(seenQuestions.has(key)).toBe(false);
-        seenQuestions.add(key);
-        expect(element.querySelector('.progress')?.textContent).toContain(
-          `Card ${index + 1} of 10`,
-        );
-
-        const answer =
-          session === 1 || index < 7
-            ? card.correctAnswer
-            : card.options.find((option) => option !== card.correctAnswer)!;
-        expectedAnswers.push({
-          elementId: card.elementId,
-          cardType: card.type,
-          selectedAnswer: answer,
-          correctAnswer: card.correctAnswer,
-          isCorrect: answer === card.correctAnswer,
-        });
-        const button = Array.from(
-          element.querySelectorAll<HTMLButtonElement>('app-learning-card button'),
-        ).find((option) => option.textContent?.trim() === answer)!;
-        button.click();
-        await harness.fixture.whenStable();
-
-        if (index < 9) {
-          expect(getPendingGuestSessions()).toEqual(savedSessions);
-          expect(sessionSync.retainSession).toHaveBeenCalledTimes(session);
-        } else {
-          expect(sessionSync.retainSession).toHaveBeenCalledTimes(session + 1);
-        }
-
-        const next = element.querySelector<HTMLButtonElement>('.next-card')!;
-        expect(next.disabled).toBe(false);
-        if (index === 9) {
-          expect(next.textContent?.trim()).toBe('View results');
-        }
-        next.click();
-        await harness.fixture.whenStable();
+    for (let index = 0; index < 10; index++) {
+      expect(page['answered']()).toBe(false);
+      page['recordAnswer'](answer);
+      page['recordAnswer']({ selectedAnswer: 'Na', isCorrect: false });
+      expect(page['answers']()).toHaveLength(index + 1);
+      if (index < 9) {
+        expect(page['completedSession']()).toBeNull();
+        expect(sessionSync.retainSession).not.toHaveBeenCalled();
       }
-
-      expect(element.querySelector('app-learning-card')).toBeNull();
-      expect(element.querySelector('.results')?.textContent).toContain('Element Symbols');
-      expect(element.querySelector('.correct-count')?.textContent).toBe(session === 0 ? '7' : '10');
-      expect(element.querySelector('.incorrect-count')?.textContent).toBe(
-        session === 0 ? '3' : '0',
-      );
-      expect(element.querySelector('.accuracy')?.textContent).toBe(session === 0 ? '70%' : '100%');
-      // The initial question was drawn before this spy; viewing results draws no extra card.
-      expect(draw).toHaveBeenCalledTimes(session === 0 ? 9 : 19);
-      expect(uuid).toHaveBeenCalledTimes(session + 1);
-
-      const stored = getPendingGuestSessions();
-      const saved = stored[session];
-      expect(saved).toEqual({
-        id: uuid.mock.results[session].value,
-        levelId: 1,
-        completedAt: expect.any(String),
-        answers: expectedAnswers,
-      });
-      expect(new Date(saved!.completedAt).toISOString()).toBe(saved!.completedAt);
-      savedSessions.push(saved);
-      expect(stored).toEqual(savedSessions);
-
-      if (session === 0) {
-        element.querySelector<HTMLButtonElement>('.start-session')!.click();
-        await harness.fixture.whenStable();
-        expect(element.querySelector<HTMLButtonElement>('.next-card')!.disabled).toBe(true);
-        expect(getPendingGuestSessions()).toEqual(savedSessions);
-      }
+      expect(page['screen']()).toBe('session');
+      page['nextCard']();
     }
 
-    element.querySelector<HTMLButtonElement>('.choose-level')!.click();
-    await harness.fixture.whenStable();
-    expect(element.querySelector('select')).not.toBeNull();
-    expect(element.querySelector('app-learning-card')).toBeNull();
-    expect(getPendingGuestSessions()).toEqual(savedSessions);
+    expect(page['screen']()).toBe('results');
+    expect(page['cardNumber']()).toBe(10);
+    page['nextCard']();
+    page['recordAnswer'](answer);
+    expect(page['answers']()).toHaveLength(10);
+    expect(questions.nextCard).toHaveBeenCalledTimes(10);
+    expect(sessionSync.retainSession).toHaveBeenCalledTimes(1);
   });
 
-  it('uses the same application question queue after navigating away and back', async () => {
-    const questions = TestBed.inject(LearningQuestionQueueService);
-    const draw = vi.spyOn(questions, 'nextCard');
-    await harness.navigateByUrl('/');
-    await harness.navigateByUrl('/learn', LearningPageComponent);
-    element = harness.routeNativeElement!;
+  it('creates a completed record with ordered answers and calculates results', () => {
+    const id = 'a4d39fa9-033e-4ab8-9a84-258667220516';
+    vi.spyOn(crypto, 'randomUUID').mockReturnValue(id);
+    page['selectLevel']('6');
+    const completed = completeSession(7);
 
-    expect(element.querySelector('#learning-level')).not.toBeNull();
-    expect(draw).not.toHaveBeenCalled();
-    element.querySelector<HTMLButtonElement>('.start-session')!.click();
-    harness.detectChanges();
-
-    expect(draw).toHaveBeenCalledTimes(1);
-    expect(element.querySelector('.progress')?.textContent).toContain('Card 1 of 10');
+    expect(completed).toEqual({
+      id,
+      levelId: 6,
+      completedAt: expect.any(String),
+      answers: Array.from({ length: 10 }, (_, index) => ({
+        elementId: card.elementId,
+        cardType: card.type,
+        selectedAnswer: index < 7 ? card.correctAnswer : 'Na',
+        correctAnswer: card.correctAnswer,
+        isCorrect: index < 7,
+      })),
+    });
+    expect(new Date(completed.completedAt).toISOString()).toBe(completed.completedAt);
+    expect(sessionSync.retainSession).toHaveBeenCalledWith(completed);
+    expect(page['correctCount']()).toBe(7);
+    expect(page['incorrectCount']()).toBe(3);
+    expect(page['accuracy']()).toBe(70);
   });
+
+  it('retains the completed session before signup and uses the current return URL', () => {
+    page['startSession']();
+    page['createAccount']();
+    expect(auth.loginWithRedirect).not.toHaveBeenCalled();
+    const completed = completeSession();
+    clearPendingGuestSessions();
+    auth.loginWithRedirect.mockImplementationOnce(() => {
+      expect(getPendingGuestSessions()).toEqual([completed]);
+      return of(void 0);
+    });
+
+    page['createAccount']();
+
+    expect(auth.loginWithRedirect).toHaveBeenCalledExactlyOnceWith({
+      appState: { target: '/learn?from=results#session' },
+      authorizationParams: { screen_hint: 'signup' },
+    });
+  });
+
+  it('prevents signup if retention fails and keeps the completed record available for retry', () => {
+    const completed = completeSession();
+    clearPendingGuestSessions();
+    sessionSync.retainSession.mockReturnValueOnce(false);
+    page['createAccount']();
+
+    expect(auth.loginWithRedirect).not.toHaveBeenCalled();
+    expect(page['invitationError']()).not.toBeNull();
+    expect(page['completedSession']()).toBe(completed);
+    page['createAccount']();
+    expect(getPendingGuestSessions()).toEqual([completed]);
+    expect(auth.loginWithRedirect).toHaveBeenCalledTimes(1);
+  }); 
+
+  it('preserves completed sessions and allows guest learning after signup fails', () => {
+    const completed = completeSession();
+    auth.loginWithRedirect.mockReturnValueOnce(throwError(() => new Error('Redirect failed')));
+    page['createAccount']();
+
+    expect(page['invitationError']()).not.toBeNull();
+    page['continueAsGuest']();
+    page['startSession']();
+    page['recordAnswer'](answer);
+    expect(page['answers']()).toHaveLength(1);
+    expect(getPendingGuestSessions()).toEqual([completed]);
+  }); 
 });

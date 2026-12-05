@@ -3,17 +3,14 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 
+import { createTestSession } from '../../../testing/create-test-session';
 import { apiBaseUrl } from '../../core/auth/auth.config';
 import { CHEMICAL_ELEMENTS } from '../data/chemical-elements.data';
-import type { CompletedLearningSession } from '../models/learning-session.model';
 import { LearningSessionApiService } from './learning-session-api.service';
 
 describe('LearningSessionApiService', () => {
   const url = `${apiBaseUrl}/api/learning-sessions`;
-  const session: CompletedLearningSession = {
-    id: crypto.randomUUID(),
-    levelId: 1,
-    completedAt: '2026-01-01T12:00:00Z',
+  const session = createTestSession({
     answers: CHEMICAL_ELEMENTS.slice(0, 10).map((element) => ({
       elementId: element.atomicNumber,
       cardType: 'name-to-symbol',
@@ -21,7 +18,7 @@ describe('LearningSessionApiService', () => {
       correctAnswer: element.symbol,
       isCorrect: true,
     })),
-  };
+  });
   let service: LearningSessionApiService;
   let http: HttpTestingController;
 

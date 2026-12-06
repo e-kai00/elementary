@@ -26,14 +26,14 @@ h4 {
   line-height: var(--line-height-text);
 }
 
-.summary > div,
-.levels > li {
+mat-card {
   min-inline-size: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
-  background: var(--color-surface);
+  block-size: 100%;
   overflow-wrap: anywhere;
+}
+
+.summary dl {
+  margin: 0;
 }
 
 .summary dd {
@@ -68,24 +68,6 @@ p {
   font-style: italic;
 }
 
-.accuracy-track {
-  block-size: var(--space-2);
-  overflow: hidden;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-surface-hover);
-}
-
-.accuracy-fill {
-  block-size: 100%;
-  background: var(--color-primary);
-}
-
-.unpracticed {
-  border-style: dashed;
-  background: var(--color-surface-muted);
-}
-
 .sessions {
   margin-block: 0 var(--space-4);
 }
@@ -108,18 +90,6 @@ p {
 .score {
   margin: 0;
   font-weight: 600;
-}
-
-a {
-  display: inline-block;
-  padding-block: var(--space-3);
-  color: var(--color-primary);
-  text-underline-offset: 0.2em;
-}
-
-a:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: var(--focus-outline-offset);
 }
 
 @media (max-width: 40rem) {

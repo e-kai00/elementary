@@ -1,9 +1,11 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, inject, signal, viewChild } from '@angular/core';
-import type { ElementRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
+import { MatButton } from '@angular/material/button';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { combineLatest, distinctUntilChanged, filter, map, merge } from 'rxjs';
 
 import { startLogin } from './core/auth/start-login';
@@ -11,7 +13,16 @@ import { LearningSessionSyncService } from './learning/services/learning-session
 
 @Component({
   selector: 'app-root',
-  imports: [AsyncPipe, RouterLink, RouterOutlet],
+  imports: [
+    AsyncPipe,
+    RouterLink,
+    RouterOutlet,
+    MatButton,
+    MatMenu,
+    MatMenuItem,
+    MatMenuTrigger,
+    MatProgressBar,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -20,7 +31,7 @@ export class App {
   private readonly router = inject(Router);
   protected readonly actionFailed = signal(false);
   protected readonly apiStatus = inject(LearningSessionSyncService).apiStatus;
-  private readonly accountPopover = viewChild<ElementRef<HTMLElement>>('accountPopover');
+  private readonly accountMenu = viewChild(MatMenuTrigger);
 
   constructor() {
     merge(
@@ -31,7 +42,7 @@ export class App {
       ),
     )
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.accountPopover()?.nativeElement.hidePopover());
+      .subscribe(() => this.accountMenu()?.closeMenu());
   }
 
   protected logIn(signUp = false): void {
@@ -41,21 +52,8 @@ export class App {
     });
   }
 
-  protected positionAccountPopover(event: Event, button: HTMLButtonElement): void {
-    if (!('newState' in event) || event.newState !== 'open') {
-      return;
-    }
-    const bounds = button.getBoundingClientRect();
-    const panel = this.accountPopover()?.nativeElement;
-    panel?.style.setProperty('--account-top', `${bounds.bottom}px`);
-    panel?.style.setProperty(
-      '--account-right',
-      `${Math.max(0, button.ownerDocument.documentElement.clientWidth - bounds.right)}px`,
-    );
-  }
-
   protected logOut(): void {
-    this.accountPopover()?.nativeElement.hidePopover();
+    this.accountMenu()?.closeMenu();
     this.actionFailed.set(false);
     this.auth
       .logout({ logoutParams: { returnTo: new URL('.', document.baseURI).href } })

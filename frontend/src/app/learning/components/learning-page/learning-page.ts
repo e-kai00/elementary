@@ -5,9 +5,22 @@ import {
   computed,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import type { ElementRef } from '@angular/core';
+import type { ElementRef, TemplateRef } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatCheckbox } from '@angular/material/checkbox';
+import {
+  MatDialog,
+  MatDialogTitle,
+  MatDialogContent,
+  MatDialogActions,
+} from '@angular/material/dialog';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
@@ -32,7 +45,21 @@ import { LearningSessionSyncService } from '../../services/learning-session-sync
 @Component({
   selector: 'app-learning-page',
   standalone: true,
-  imports: [LearningCardComponent],
+  imports: [
+    LearningCardComponent,
+    MatButton,
+    MatCard,
+    MatCardContent,
+    MatCheckbox,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatProgressBar,
+  ],
   templateUrl: './learning-page.html',
   styleUrl: './learning-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,8 +70,8 @@ export class LearningPageComponent {
   private readonly questions = inject(LearningQuestionQueueService);
   private readonly sessionSync = inject(LearningSessionSyncService);
   private readonly heading = viewChild<ElementRef<HTMLHeadingElement>>('screenHeading');
-  private readonly registrationDialog =
-    viewChild<ElementRef<HTMLDialogElement>>('registrationDialog');
+  private readonly dialog = inject(MatDialog);
+  private readonly registrationDialog = viewChild<TemplateRef<unknown>>('registrationDialog');
   protected readonly isGuest = toSignal(
     combineLatest([this.auth.isLoading$, this.auth.isAuthenticated$]).pipe(
       map(([loading, authenticated]) => !loading && !authenticated),
@@ -75,18 +102,23 @@ export class LearningPageComponent {
 
   constructor() {
     afterRenderEffect((onCleanup) => {
-      const dialog = this.registrationDialog()?.nativeElement;
-      if (!dialog) {
+      const template = this.registrationDialog();
+      if (!template) {
         return;
       }
-      if (!dialog.open) {
-        dialog.showModal();
-        dialog.querySelector<HTMLElement>('#registration-heading')?.focus();
-      }
+      const dialog = untracked(() =>
+        this.dialog.open(template, {
+          width: '40rem',
+          maxWidth: 'calc(100vw - 2rem)',
+          maxHeight: 'calc(100dvh - 2rem)',
+          autoFocus: 'first-heading',
+          ariaDescribedBy: 'registration-message',
+        }),
+      );
+      const closed = dialog.afterClosed().subscribe(() => this.dismissInvitation());
       onCleanup(() => {
-        if (dialog.open) {
-          dialog.close();
-        }
+        closed.unsubscribe();
+        dialog.close();
       });
     });
   }
@@ -141,9 +173,11 @@ export class LearningPageComponent {
       this.registrationInvitation.set(this.isGuest() && !isRegistrationInvitationHidden());
       const retained = this.sessionSync.retainSession(session);
       this.retentionMessage.set(
-        retained
-          ? 'Completed sessions stay in this tab until successfully uploaded when signed in.'
-          : 'This session could not be temporarily retained in this tab.',
+          !retained
+            ? 'Your session could not be saved. Please try again.'
+            : this.isGuest()
+              ? 'Sign in to save your progress to your account.'
+              : 'Your progress is saved to your account.',
       );
     }
   }
@@ -206,13 +240,7 @@ export class LearningPageComponent {
     this.dismissInvitation();
   }
 
-  protected cancelInvitation(event: Event): void {
-    event.preventDefault();
-    this.dismissInvitation();
-  }
-
   private dismissInvitation(): void {
-    this.registrationDialog()?.nativeElement.close();
     this.registrationInvitation.set(false);
     this.invitationError.set(null);
     this.skipFutureInvitations.set(false);

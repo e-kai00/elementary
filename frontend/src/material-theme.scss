@@ -1,0 +1,62 @@
+@use '@angular/material' as mat;
+
+@include mat.strong-focus-indicators(
+  (
+    border-color: currentColor,
+  )
+);
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$magenta-palette,
+        tertiary: mat.$violet-palette,
+      ),
+      typography: (
+        plain-family: var(--font-family-body),
+        brand-family: var(--font-family-body),
+        regular-weight: 400,
+        medium-weight: 600,
+        bold-weight: 700,
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--radius-small),
+      outlined-container-shape: var(--radius-small),
+      text-container-shape: var(--radius-small),
+    )
+  );
+}
+
+// Header controls retain contrast against Elementary's purple background.
+app-root > header {
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--color-on-primary),
+      text-state-layer-color: var(--color-on-primary),
+      filled-container-color: var(--color-surface),
+      filled-label-text-color: var(--color-primary),
+    )
+  );
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--color-on-primary),
+      state-layer-color: var(--color-on-primary),
+    )
+  );
+}
+
+app-learning-card {
+  @include mat.button-overrides(
+    (
+      outlined-disabled-label-text-color: var(--color-disabled-text),
+      outlined-disabled-outline-color: var(--color-disabled-border),
+    )
+  );
+}

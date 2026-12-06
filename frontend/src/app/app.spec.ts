@@ -1,22 +1,27 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { App } from './app';
 import { LearningSessionSyncService } from './learning/services/learning-session-sync.service';
 
 describe('App authentication actions', () => {
   const auth = {
-    isAuthenticated$: of(false),
-    user$: of(null),
+    isLoading$: of(false),
+    isAuthenticated$: new BehaviorSubject(false),
+    user$: of({ sub: 'auth0|learner', email: 'learner@example.com' }),
+    error$: of(null),
     loginWithRedirect: vi.fn(() => of(void 0)),
     logout: vi.fn(() => of(void 0)),
   };
   let app: App;
+  let fixture: ComponentFixture<App>;
 
   beforeEach(() => {
+    auth.isAuthenticated$.next(false);
     auth.loginWithRedirect.mockClear();
     auth.logout.mockClear();
     TestBed.configureTestingModule({

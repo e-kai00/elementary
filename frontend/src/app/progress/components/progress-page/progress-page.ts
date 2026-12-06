@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
+import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import {
   catchError,
   combineLatest,
@@ -20,7 +23,7 @@ import { calculateProgressStatistics } from '../../utils/progress-statistics';
 @Component({
   selector: 'app-progress-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, MatButton, MatCard, MatCardContent, MatProgressBar],
   templateUrl: './progress-page.html',
   styleUrl: './progress-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

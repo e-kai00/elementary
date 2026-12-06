@@ -1,20 +1,23 @@
-<fieldset class="learning-card">
-  <legend>{{ card().prompt }}</legend>
+<mat-card appearance="outlined" class="learning-card" role="group" aria-labelledby="card-prompt">
+  <mat-card-content>
+    <h3 id="card-prompt">{{ card().prompt }}</h3>
 
-  <div class="options">
-    @for (option of card().options; track $index) {
-      <button
-        type="button"
-        [disabled]="selectedAnswer() !== null"
-        [class.correct]="selectedAnswer() !== null && option === card().correctAnswer"
-        [class.incorrect]="selectedAnswer() === option && !isCorrect()"
-        (click)="selectAnswer(option)"
-      >
-        {{ option }}
-      </button>
-    }
-  </div>
-</fieldset>
+    <div class="options">
+      @for (option of card().options; track $index) {
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="selectedAnswer() !== null"
+          [class.correct]="selectedAnswer() !== null && option === card().correctAnswer"
+          [class.incorrect]="selectedAnswer() === option && !isCorrect()"
+          (click)="selectAnswer(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>
 
 <p class="feedback" role="status" aria-atomic="true">
   @if (selectedAnswer() !== null) {

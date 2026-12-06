@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { MAT_DIALOG_DEFAULT_OPTIONS} from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
-import { LEARNING_LEVELS } from '../../config/learning-levels.config';
 import type { LearningCard } from '../../models/learning-card.model';
 import type { CompletedLearningSession } from '../../models/learning-session.model';
 import { LearningQuestionQueueService } from '../../services/learning-question-queue.service';
@@ -35,6 +36,7 @@ describe('LearningPageComponent', () => {
     retainSession: vi.fn((session: CompletedLearningSession) => appendPendingGuestSession(session)),
   };
   let page: LearningPageComponent;
+  let fixture: ComponentFixture<LearningPageComponent>;
 
   function completeSession(correctAnswers = 10): CompletedLearningSession {
     page['startSession']();
@@ -56,14 +58,18 @@ describe('LearningPageComponent', () => {
     sessionSync.retainSession.mockReset().mockImplementation(appendPendingGuestSession);
     TestBed.configureTestingModule({
       providers: [
+        {
+          provide: MAT_DIALOG_DEFAULT_OPTIONS,
+          useValue: { enterAnimationDuration: 0, exitAnimationDuration: 0 },
+        },
         { provide: Router, useValue: { url: '/learn?from=results#session' } },
         { provide: AuthService, useValue: auth },
         { provide: LearningQuestionQueueService, useValue: questions },
         { provide: LearningSessionSyncService, useValue: sessionSync },
       ],
     });
-    // Supply the view context for afterRenderEffect and viewChild without rendering the dialog.
-    page = TestBed.createComponent(LearningPageComponent).componentInstance;
+    fixture = TestBed.createComponent(LearningPageComponent);
+    page = fixture.componentInstance;
   });
 
   afterEach(() => {
@@ -155,7 +161,7 @@ describe('LearningPageComponent', () => {
     page['createAccount']();
     expect(getPendingGuestSessions()).toEqual([completed]);
     expect(auth.loginWithRedirect).toHaveBeenCalledTimes(1);
-  }); 
+  });
 
   it('preserves completed sessions and allows guest learning after signup fails', () => {
     const completed = completeSession();
@@ -168,5 +174,5 @@ describe('LearningPageComponent', () => {
     page['recordAnswer'](answer);
     expect(page['answers']()).toHaveLength(1);
     expect(getPendingGuestSessions()).toEqual([completed]);
-  }); 
+  });
 });

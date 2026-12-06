@@ -1,5 +1,5 @@
 <header>
-  <h1>Elementary</h1>
+  <h1><a routerLink="/">Elementary</a></h1>
   <nav aria-label="Main navigation">
     <a matButton="text" routerLink="/learn">Learn</a>
     <a matButton="text" routerLink="/progress">Progress</a>
@@ -10,38 +10,39 @@
       <span role="status">Checking sign-in…</span>
     } @else if (auth.isAuthenticated$ | async) {
       <button
-        matIconButton
+        matButton="text"
         class="account-toggle"
         type="button"
         aria-label="My account"
         [matMenuTriggerFor]="accountMenu"
       >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-        </svg>
-        <svg
-          class="account-chevron"
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <span class="account-icons">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+          </svg>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
       </button>
       <mat-menu #accountMenu="matMenu" xPosition="before">
         <div class="account-details">
@@ -63,8 +64,6 @@
     @if (apiStatus() === 'loading') {
       <mat-progress-bar mode="indeterminate" aria-label="Connecting to Elementary" />
       <p class="auth-message" role="status">Connecting to Elementary…</p>
-    } @else if (apiStatus() === 'ready') {
-      <p class="auth-message" role="status">Account connected.</p>
     } @else if (apiStatus() === 'error') {
       <p class="auth-message" role="status">
         Could not connect to Elementary. You can continue learning.

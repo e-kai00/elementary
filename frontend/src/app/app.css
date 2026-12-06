@@ -19,7 +19,6 @@ header {
   gap: var(--space-4);
   min-block-size: 5rem;
   padding: var(--space-3) clamp(var(--space-4), 4vw, var(--space-8));
-  border-block-end: 1px solid var(--color-primary);
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
@@ -29,11 +28,15 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-nav a {
-  display: inline-block;
-  padding-block: var(--space-3);
+h1 a {
   color: inherit;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
+}
+
+h1 a:focus-visible {
+  outline: var(--focus-outline);
+  outline-color: var(--color-on-primary);
+  outline-offset: var(--focus-outline-offset);
 }
 
 nav {
@@ -41,99 +44,50 @@ nav {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2);
 }
 
 .account {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-2);
   min-inline-size: 0;
 }
 
-.email {
-  margin-block: var(--space-2) var(--space-4);
-  overflow-wrap: anywhere;
-  line-height: var(--line-height-text);
+.account-toggle {
+  color: inherit;
 }
 
-.account-panel {
-  position: fixed;
-  inset: auto;
-  top: calc(var(--account-top, 0px) + var(--space-2));
-  right: var(--account-right, var(--space-4));
-  margin: 0;
+.account-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.account-icons svg {
+  flex-shrink: 0;
+}
+
+.account-details {
   box-sizing: border-box;
-  inline-size: 18rem;
-  max-inline-size: calc(100vw - var(--space-8));
-  padding: var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-text) 20%, transparent);
+  max-inline-size: min(16rem, calc(100vw - var(--space-8)));
+  padding: var(--space-3) var(--space-4);
+  overflow-wrap: anywhere;
 }
 
-.account-panel h2 {
+.account-details h2 {
   margin: 0;
   font-size: var(--font-size-base);
 }
 
-.account button {
-  flex-shrink: 0;
-  min-block-size: var(--space-12);
-  padding: var(--space-2) var(--space-3);
-  border: var(--border-width-strong) solid var(--color-on-primary);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font: inherit;
-  cursor: pointer;
-}
-
-.account button:hover:enabled {
-  background: var(--color-surface-hover);
-}
-
-.account .account-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  background: transparent;
-  color: inherit;
-  border-color: transparent;
-}
-
-.account .account-toggle:hover:enabled {
-  background: var(--color-primary-hover);
-}
-
-.account-panel button {
-  border-color: var(--color-primary);
-}
-
-.account button:disabled {
-  border-color: var(--color-disabled-border);
-  color: var(--color-disabled-text);
-  background: var(--color-disabled-surface);
-  cursor: default;
+.email {
+  margin-block: var(--space-2) 0;
+  line-height: var(--line-height-text);
 }
 
 .auth-message {
   margin-block: 0 var(--space-4);
   line-height: var(--line-height-text);
-}
-
-nav a:focus-visible,
-.account button:focus-visible {
-  outline: var(--focus-outline);
-  outline-color: var(--color-on-primary);
-  outline-offset: var(--focus-outline-offset);
-}
-
-.account-panel button:focus-visible {
-  outline-color: var(--color-primary);
 }
 
 @media (max-width: 64rem) {
@@ -155,9 +109,5 @@ nav a:focus-visible,
 @media (max-width: 40rem) {
   h1 {
     font-size: var(--font-size-prompt);
-  }
-
-  .account {
-    flex-wrap: wrap;
   }
 }

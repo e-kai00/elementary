@@ -173,9 +173,11 @@ export class LearningPageComponent {
       this.registrationInvitation.set(this.isGuest() && !isRegistrationInvitationHidden());
       const retained = this.sessionSync.retainSession(session);
       this.retentionMessage.set(
-        retained
-          ? 'Completed sessions stay in this tab until successfully uploaded when signed in.'
-          : 'This session could not be temporarily retained in this tab.',
+          !retained
+            ? 'Your session could not be saved. Please try again.'
+            : this.isGuest()
+              ? 'Sign in to save your progress to your account.'
+              : 'Your progress is saved to your account.',
       );
     }
   }

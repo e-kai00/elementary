@@ -2,12 +2,18 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 
 from app.auth import get_current_user_id
-from app.services.users import get_or_create_user
+from app.services.users import delete_user, get_or_create_user
 
 router = APIRouter()
+
+
+@router.delete("/api/me", status_code=204)
+def delete_me(user_id: Annotated[str, Depends(get_current_user_id)]) -> Response:
+    delete_user(user_id)
+    return Response(status_code=204)
 
 
 @router.get("/api/me")

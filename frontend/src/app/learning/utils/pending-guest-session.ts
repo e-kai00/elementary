@@ -115,6 +115,19 @@ export function removePendingGuestSession(sessionId: string): boolean {
   }
 }
 
+export function removePendingSessionsForOwner(ownerId: string): boolean {
+  if (!ownerId.trim()) return false;
+  try {
+    sessionStorage.setItem(
+      PENDING_GUEST_SESSIONS_KEY,
+      JSON.stringify(readPendingSessions().filter((session) => session.ownerId !== ownerId)),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }

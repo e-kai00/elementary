@@ -52,6 +52,15 @@
           }
         </div>
         <button mat-menu-item type="button" (click)="logOut()">Log out</button>
+        <button
+          mat-menu-item
+          class="delete-profile"
+          type="button"
+          [disabled]="deletingProfile() || profileDeleted()"
+          (click)="requestDeleteProfile()"
+        >
+          Delete profile
+        </button>
       </mat-menu>
     } @else {
       <button matButton="filled" type="button" (click)="logIn()">Log in</button>
@@ -76,4 +85,42 @@
     </p>
   }
   <router-outlet />
+  @if (profileDeletionError(); as message) {
+    <p role="alert" class="deletion-error">{{ message }}</p>
+  }
 </main>
+
+<ng-template #deleteProfileDialog>
+  <h2 mat-dialog-title>Delete profile?</h2>
+  <mat-dialog-content>
+    <p id="delete-profile-description">
+      This permanently deletes your Elementary account and Auth0 sign-in identity, all completed
+      learning sessions, progress, and discovered elements. This cannot be undone.
+    </p>
+    @if (deletingProfile()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Deleting profile" />
+      <p role="status">Deleting your profile…</p>
+    }
+    @if (profileDeletionError(); as message) {
+      <p role="alert" class="deletion-error">{{ message }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button
+      matButton="outlined"
+      mat-dialog-close
+      class="cancel-delete"
+      [disabled]="deletingProfile()"
+    >
+      Cancel
+    </button>
+    <button
+      matButton="filled"
+      class="confirm-delete"
+      [disabled]="deletingProfile() || profileDeleted()"
+      (click)="confirmDeleteProfile()"
+    >
+      Delete profile
+    </button>
+  </mat-dialog-actions>
+</ng-template>

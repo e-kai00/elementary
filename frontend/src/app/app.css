@@ -90,6 +90,16 @@ nav {
   line-height: var(--line-height-text);
 }
 
+.delete-profile,
+.deletion-error {
+  color: var(--color-error);
+}
+
+.confirm-delete {
+  --mat-button-filled-container-color: var(--color-error);
+  --mat-button-filled-label-text-color: var(--color-on-primary);
+}
+
 @media (max-width: 64rem) {
   header {
     grid-template-columns: repeat(2, minmax(0, 1fr));

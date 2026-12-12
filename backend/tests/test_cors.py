@@ -32,7 +32,7 @@ def test_cors_preflight_uses_only_configured_origins(monkeypatch, configured, or
             "/api/me",
             headers={
                 "Origin": origin,
-                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Method": "DELETE",
                 "Access-Control-Request-Headers": "authorization,content-type",
             },
         )

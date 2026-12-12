@@ -94,8 +94,9 @@
   <h2 mat-dialog-title>Delete profile?</h2>
   <mat-dialog-content>
     <p id="delete-profile-description">
-      This permanently deletes your Elementary account and Auth0 sign-in identity, all completed
-      learning sessions, progress, and discovered elements. This cannot be undone.
+      This permanently deletes your Elementary profile, all completed learning sessions, progress,
+      and discovered elements. This cannot be undone. Your Auth0 login account will remain
+      unchanged. You can log in again to create a fresh Elementary profile.
     </p>
     @if (deletingProfile()) {
       <mat-progress-bar mode="indeterminate" aria-label="Deleting profile" />

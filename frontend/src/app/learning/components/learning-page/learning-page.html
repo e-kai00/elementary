@@ -89,11 +89,33 @@
       </p>
       @if (registrationInvitation() && isGuest()) {
         <ng-template #registrationDialog>
-          <h3 mat-dialog-title>Keep your learning history</h3>
-          <mat-dialog-content>
+          <button
+            matIconButton
+            mat-dialog-close
+            class="invitation-close"
+            type="button"
+            aria-label="Close dialog"
+            (click)="continueAsGuest()"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+          <h3 mat-dialog-title class="invitation-title">Keep your learning history</h3>
+          <mat-dialog-content class="invitation-content">
             <p id="registration-message">
               Create an account to save your learning history and track your progress.
-            </p>
+            </p>           
             <mat-checkbox
               class="dont-show-again"
               [checked]="skipFutureInvitations()"
@@ -122,6 +144,10 @@
             >
               Continue as guest
             </button>
+             <p class="invitation-login">
+              Already have an account?
+              <button matButton="text" type="button" (click)="logIn()">Log in</button>
+            </p>
           </mat-dialog-actions>
         </ng-template>
       }

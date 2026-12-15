@@ -63,7 +63,8 @@
         </button>
       </mat-menu>
     } @else {
-      <button matButton="filled" type="button" (click)="logIn()">Log in</button>
+      <button matButton="text" type="button" (click)="logIn()">Log in</button>
+      <button matButton="filled" type="button" (click)="logIn(true)">Sign up</button>
     }
   </div>
 </header>

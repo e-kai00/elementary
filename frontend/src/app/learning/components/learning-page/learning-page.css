@@ -76,6 +76,29 @@ dd {
   display: block;
 }
 
+.invitation-close {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+}
+
+.invitation-title {
+  padding-inline-end: calc(var(--space-12) + var(--space-4));
+}
+
+.invitation-content {
+  flex: none;
+  max-block-size: none;
+  overflow: visible;
+}
+
+.invitation-login {
+  margin-block: 0 var(--space-4);
+  margin-bottom: 0;
+  font-size: 0.8rem;
+}
+
 .invitation-error {
   color: var(--color-error);
 }

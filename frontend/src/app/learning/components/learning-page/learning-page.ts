@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { ElementRef, TemplateRef } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatCheckbox } from '@angular/material/checkbox';
 import {
@@ -17,6 +17,7 @@ import {
   MatDialogTitle,
   MatDialogContent,
   MatDialogActions,
+  MatDialogClose,
 } from '@angular/material/dialog';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatSelect, MatOption } from '@angular/material/select';
@@ -48,12 +49,14 @@ import { LearningSessionSyncService } from '../../services/learning-session-sync
   imports: [
     LearningCardComponent,
     MatButton,
+    MatIconButton,
     MatCard,
     MatCardContent,
     MatCheckbox,
     MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
+    MatDialogClose,
     MatFormField,
     MatLabel,
     MatSelect,
@@ -209,6 +212,10 @@ export class LearningPageComponent {
   }
 
   protected createAccount(): void {
+    this.logIn(true);
+  }
+
+  protected logIn(signUp = false): void {
     const session = this.completedSession();
     if (
       !this.isGuest() ||
@@ -225,10 +232,12 @@ export class LearningPageComponent {
       );
       return;
     }
-    startLogin(this.auth, this.router.url, true).subscribe({
+    startLogin(this.auth, this.router.url, signUp).subscribe({
       error: () =>
         this.invitationError.set(
-          'Signup could not be started. Please try again or continue as a guest.',
+          signUp
+            ? 'Signup could not be started. Please try again or continue as a guest.'
+            : 'Login could not be started. Please try again or continue as a guest.',
         ),
     });
   }

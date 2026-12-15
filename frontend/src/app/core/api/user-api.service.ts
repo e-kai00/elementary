@@ -12,4 +12,8 @@ export class UserApiService {
   getMe(): Observable<ElementaryUser> {
     return this.http.get<ElementaryUser>(`${apiBaseUrl}/api/me`);
   }
+
+  deleteMe(): Observable<void> {
+    return this.http.delete<void>(`${apiBaseUrl}/api/me`);
+  }
 }

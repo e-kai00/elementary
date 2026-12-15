@@ -4,6 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '@auth0/auth0-angular';
 import {
   catchError,
+  BehaviorSubject,
+  combineLatestWith,
   concatMap,
   defer,
   distinctUntilChanged,
@@ -45,12 +47,18 @@ export class LearningSessionSyncService {
   readonly apiStatus = this.connectionStatus.asReadonly();
 
   private readonly syncRequests = new Subject<void>();
+  private readonly paused = new BehaviorSubject(false);
   private readonly scheduledIds = new Set<string>();
   // null means confirmed guest; undefined means the authenticated subject is unresolved.
   private ownerId: string | null | undefined;
 
   constructor() {
     this.observeAuthentication();
+  }
+
+  setSyncPaused(paused: boolean): void {
+    if (paused) this.connectionStatus.set('idle');
+    this.paused.next(paused);
   }
 
   retainSession(session: CompletedLearningSession): boolean {
@@ -80,8 +88,12 @@ export class LearningSessionSyncService {
             : of(null),
         ),
         distinctUntilChanged(),
+        tap((ownerId) => {
+          if (ownerId !== undefined) this.ownerId = ownerId;
+        }),
+        combineLatestWith(this.paused.pipe(distinctUntilChanged())),
         // Switching identity cancels the entire connection and upload queue.
-        switchMap((ownerId) => this.connectAndSync(ownerId)),
+        switchMap(([ownerId, paused]) => (paused ? EMPTY : this.connectAndSync(ownerId))),
         takeUntilDestroyed(),
       )
       .subscribe();
@@ -94,12 +106,12 @@ export class LearningSessionSyncService {
       return EMPTY;
     }
     this.ownerId = ownerId;
-    return defer(() => this.userApi.getMe()).pipe(      
+    return defer(() => this.userApi.getMe()).pipe(
       timeout(15_000),
       // retry transient failures up to 3 times (2s, 4s, 8s)
       retry({
         count: 3,
-        delay: (error, attempt) => this.retryDelay(error, attempt)
+        delay: (error, attempt) => this.retryDelay(error, attempt),
       }),
       tap(() => this.connectionStatus.set('ready')),
       switchMap(() => this.processPendingSessions(ownerId)),
@@ -114,8 +126,7 @@ export class LearningSessionSyncService {
   private retryDelay(error: unknown, attempt: number): Observable<unknown> {
     const temporary =
       error instanceof TimeoutError ||
-      (error instanceof HttpErrorResponse &&
-        [0, 502, 503, 504].includes(error.status));
+      (error instanceof HttpErrorResponse && [0, 502, 503, 504].includes(error.status));
 
     if (!temporary) {
       return throwError(() => error);

@@ -1,6 +1,6 @@
 # Elementary
 
-**Elementary** is an interactive chemistry learning web app (still under development). The goal is to make learning chemistry simple and interactive, starting with the periodic table and expanding to more advanced topics.
+**Elementary** is an interactive chemistry learning web app. The goal is to make learning chemistry simple and interactive, starting with the periodic table and expanding to more advanced topics.
 
 [Try Elementary](https://e-kai00.github.io/elementary/)
 

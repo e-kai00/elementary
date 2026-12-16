@@ -73,7 +73,13 @@
   @if (auth.isAuthenticated$ | async) {
     @if (apiStatus() === 'loading') {
       <mat-progress-bar mode="indeterminate" aria-label="Connecting to Elementary" />
-      <p class="auth-message" role="status">Connecting to Elementary…</p>
+      <p class="auth-message" role="status">
+        {{
+          connectionTakingLong()
+            ? 'Getting everything ready… This may take a minute. Thank you for your patience!'
+            : 'Connecting to Elementary…'
+        }}
+      </p>
     } @else if (apiStatus() === 'error') {
       <p class="auth-message" role="status">
         Could not connect to Elementary. You can continue learning.

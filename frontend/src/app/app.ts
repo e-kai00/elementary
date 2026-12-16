@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, effect, inject, signal, viewChild } from '@angular/core';
 import type { TemplateRef } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -59,6 +59,7 @@ export class App {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly actionFailed = signal(false);
   protected readonly apiStatus = this.sessionSync.apiStatus;
+  protected readonly connectionTakingLong = signal(false);
   protected readonly deletingProfile = signal(false);
   protected readonly profileDeleted = signal(false);
   protected readonly profileDeletionError = signal<string | null>(null);
@@ -69,6 +70,14 @@ export class App {
   private profileOwnerId?: string;
 
   constructor() {
+    effect((onCleanup) => {
+      this.connectionTakingLong.set(false);
+      if (this.apiStatus() !== 'loading') return;
+
+      const timeoutId = setTimeout(() => this.connectionTakingLong.set(true), 5_000);
+      onCleanup(() => clearTimeout(timeoutId));
+    });
+
     merge(
       this.router.events.pipe(filter((event) => event instanceof NavigationStart)),
       this.authenticatedUserId$,

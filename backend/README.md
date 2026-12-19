@@ -111,3 +111,45 @@ python -m alembic upgrade head
 ```
 
 Database tables are managed through Alembic migrations rather than created automatically at application startup.
+
+## Production deployment
+
+Elementary uses GitHub Actions to deploy its frontend and backend:
+
+| Workflow | Purpose |
+|---|---|
+| `deploy-frontend.yaml` | Tests and deploys Angular to GitHub Pages. |
+| `deploy-backend.yaml` | Runs backend tests, applies pending Alembic migrations to Neon, and triggers deployment to Render. |
+| `migrate-database.yaml` | Allows database migrations to be run manually without deploying the backend. |
+
+### GitHub secrets
+
+Configure these secrets in **GitHub → Settings → Secrets and variables → Actions**:
+
+- `NEON_DATABASE_URL` — Production Neon PostgreSQL connection string (`postgresql+psycopg://`), using a direct connection.
+- `RENDER_DEPLOY_HOOK_URL` — Backend deployment hook URL from Render.
+
+### Render configuration
+
+- **Root Directory:** `backend`
+- **Auto-Deploy:** Off (deployments are triggered by GitHub Actions)
+- **Health Check Path:** `/api/health`
+- **Start Command:**
+
+  ```bash
+  exec python -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT"
+  ```
+
+### Deployment process
+
+Backend deployments run automatically when relevant changes are pushed to `main`:
+
+1. Run backend tests against a temporary PostgreSQL database.
+2. Apply pending Alembic migrations to Neon.
+3. Trigger Render deployment of the tested commit.
+
+If tests or migrations fail, deployment stops.
+
+Workflows can also be started manually from the **GitHub Actions** tab. A successful backend workflow confirms that Render accepted the deployment request; check Render to verify that deployment completed.
+
+**Note:** Database migrations should remain backward-compatible with the currently running backend. Migrations are not automatically rolled back if deployment fails.

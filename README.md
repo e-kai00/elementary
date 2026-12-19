@@ -55,3 +55,5 @@ docker compose down
 - **Frontend:** GitHub Pages
 - **Backend:** Render
 - **Database:** Neon PostgreSQL
+
+Frontend publishing and backend releases use separate GitHub Actions workflows. See the [backend deployment setup](backend/README.md#production-deployment).
